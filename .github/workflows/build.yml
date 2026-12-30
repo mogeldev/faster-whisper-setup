@@ -1,0 +1,48 @@
+name: Build faster-whisper-setup
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Check install script
+        run: shellcheck install.sh
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start the service and call it
+        env:
+          API_KEY: ci
+          MODEL_SIZE: tiny
+          MODELS_DIR: ${{ runner.temp }}/models
+        run: |
+          python -m uvicorn src.app:app --port 8000 &
+          curl --silent --fail --retry 60 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/health
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST http://127.0.0.1:8000/v2/transcribe)
+          echo "without an API key: $status"
+          test "$status" = 401

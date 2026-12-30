@@ -1,5 +1,7 @@
 # faster-whisper-fastapi
 
+[![Build Status](https://github.com/mogeldev/faster-whisper-setup/actions/workflows/build.yml/badge.svg)](https://github.com/mogeldev/faster-whisper-setup/actions/workflows/build.yml)
+
 A small speech-to-text HTTP API: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) behind FastAPI, running on CPU, protected by an API key, meant to sit behind a TLS reverse proxy.
 
 It is deliberately boring. One endpoint, one model held in memory, one request at a time, a systemd unit, and an install script. No GPU, no queue, no database.
